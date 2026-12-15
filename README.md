@@ -2,7 +2,7 @@
 
 Godown is a web app for a small business that sells goods from its own stock. The team uses it to manage products, customers, stock and sales orders. Big orders need a manager's approval before they go through.
 
-**Tech used:** React, FastAPI, Python, MySQL, Docker
+**Tech used:** React, FastAPI, Python, MySQL, Docker, and Mailpit for testing emails
 
 ![Dashboard](docs/dashboard.png)
 
@@ -14,6 +14,23 @@ Godown is a web app for a small business that sells goods from its own stock. Th
 - **Stock:** stock goes down by itself when an order is completed. Every change is kept in a stock ledger.
 - **Dashboard:** shows sales, orders, waiting approvals and products that are running low.
 - **Team:** managers can add people and give them the sales or manager role.
+
+## Screens
+
+| Screen | What you can do | Who sees it |
+| --- | --- | --- |
+| Sign in | Enter email and password, or click a demo account to fill them in | Everyone |
+| Dashboard | See sales, waiting approvals, best sellers and low stock for 7, 30 or 90 days | Everyone |
+| Orders | Search and filter orders, create a new one, open one to see its history and emails | Everyone |
+| Approvals | See the orders that are waiting, then approve or reject them | Manager |
+| Products | See price and stock. Managers can also add, edit and change stock | Everyone |
+| Stock ledger | See every stock change, with who did it and for which order | Manager |
+| Customers | Add and edit customers | Everyone |
+| Team | Add people, change their role, or stop them from signing in | Manager |
+
+On the stock bars, green is free to sell, yellow is on hold for approval, red means low stock, and the black line is the reorder level. The screens also work on a phone.
+
+![Sign in](docs/login.png)
 
 ## How to run it
 
@@ -30,7 +47,7 @@ Hot reload is on. When you save a file in `backend/app` or `frontend/src`, the a
 | What | Address |
 | --- | --- |
 | App | http://localhost:5173 |
-| Test email inbox | http://localhost:8025 |
+| Test email inbox (Mailpit) | http://localhost:8025 |
 | API docs | http://localhost:5173/api/docs |
 | MySQL | `localhost:3307`, user `godown`, password `godown` |
 
@@ -67,6 +84,28 @@ The password for all of them is `Demo@1234`.
 | Salesperson cancels while waiting | Cancelled | Hold released | To managers |
 
 "On hold" means nobody else can sell that stock while the order is waiting.
+
+## Emails and Mailpit
+
+Mailpit is a free tool that works as a test inbox. It starts together with the app and catches every email the app sends, so nothing goes to a real person while testing. Open it at **http://localhost:8025**. It has no login.
+
+| When | Email sent to | Subject |
+| --- | --- | --- |
+| An order above ₹50,000 is created | Every manager, except the one who created it | SO-00102 needs your approval |
+| A manager approves | The person who created the order | SO-00102 was approved |
+| A manager rejects | The person who created the order, with the reason | SO-00102 was rejected |
+| A waiting order is cancelled | The managers | SO-00102 was cancelled |
+
+![Approval email](docs/email.png)
+
+Good to know:
+
+- The button in the email opens the order in the app, after signing in.
+- Orders of ₹50,000 or less do not send any email.
+- Mailpit starts empty and clears its emails when it is restarted. Orders and products are not affected, because they are in MySQL.
+- The order page also lists its emails and shows if each one was sent.
+
+**To send real emails**, for example with Gmail: copy `.env.example` to `.env`, fill in the `SMTP_` lines and run the app again. Then add people with their real email addresses on the Team page.
 
 ## Who can do what
 
@@ -127,7 +166,7 @@ docker compose run --rm --build tests
 docker compose down -v
 ```
 
-To change the approval limit or send real emails through Gmail, copy `.env.example` to `.env` and edit it.
+To change the approval limit, copy `.env.example` to `.env`, edit `APPROVAL_LIMIT` and run the app again.
 
 ## What I would add next
 
