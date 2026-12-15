@@ -1028,11 +1028,50 @@ tfoot tr:first-child td {
 .login-shutter {
   background: repeating-linear-gradient(
     to bottom,
-    #1a4a38 0 3px,
+    #184534 0 3px,
     #143d2e 3px 34px,
-    #0d2c21 34px 38px
+    #103326 34px 38px
   );
   border-bottom: 18px solid var(--mustard);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 44px;
+  padding: 48px clamp(32px, 6vw, 88px);
+  color: #fff;
+}
+
+.login-headline {
+  max-width: 11em;
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
+  font-weight: 700;
+  font-stretch: 84%;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.login-shutter ol {
+  display: grid;
+  gap: 22px;
+}
+
+/* The marker is the stock bar from the app: green moves, yellow is on hold. */
+.login-shutter li {
+  max-width: 24em;
+  padding-left: 20px;
+  border-left: 6px solid #3fae7c;
+  color: #d5e3dc;
+  font-size: 1.125rem;
+}
+
+.login-shutter .step-hold {
+  border-color: var(--mustard);
+}
+
+.login-shutter strong {
+  display: block;
+  color: #fff;
+  font-size: 1.25rem;
 }
 
 .login form {
@@ -1175,6 +1214,11 @@ tfoot tr:first-child td {
   .login {
     grid-template-columns: 1fr;
     grid-template-rows: 120px 1fr;
+  }
+
+  .login-shutter ol,
+  .login-headline {
+    display: none;
   }
 
   .login form {

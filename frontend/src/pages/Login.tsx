@@ -28,7 +28,23 @@ export function Login() {
 
   return (
     <div className="login">
-      <div className="login-shutter" aria-hidden="true" />
+      <div className="login-shutter">
+        <p className="login-headline">Sell only the stock you really have.</p>
+        <ol>
+          <li>
+            <strong>Create an order</strong>
+            Prices, tax and free stock are checked for you.
+          </li>
+          <li className="step-hold">
+            <strong>Get big orders approved</strong>
+            The stock stays on hold until a manager decides.
+          </li>
+          <li>
+            <strong>Stock updates by itself</strong>
+            Everyone involved gets the decision by email.
+          </li>
+        </ol>
+      </div>
       <form
         onSubmit={(event) => {
           event.preventDefault()
