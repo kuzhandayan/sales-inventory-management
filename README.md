@@ -6,6 +6,20 @@ Godown is a web app for a small business that sells goods from its own stock. Th
 
 ![Dashboard](docs/dashboard.png)
 
+## Contents
+
+1. [What the app does](#what-the-app-does)
+2. [How to run it](#how-to-run-it)
+3. [Complete flow](#complete-flow)
+4. [Screens](#screens)
+5. [Who can do what](#who-can-do-what)
+6. [Emails and Mailpit](#emails-and-mailpit)
+7. [API docs (Swagger)](#api-docs-swagger)
+8. [How the code is organised](#how-the-code-is-organised)
+9. [Important design choices](#important-design-choices)
+10. [Docker commands](#docker-commands)
+11. [What I would add next](#what-i-would-add-next)
+
 ## What the app does
 
 - **Orders:** choose a customer, add products, and the app checks the stock and works out the total with tax.
@@ -14,23 +28,6 @@ Godown is a web app for a small business that sells goods from its own stock. Th
 - **Stock:** stock goes down by itself when an order is completed. Every change is kept in a stock ledger.
 - **Dashboard:** shows sales, orders, waiting approvals and products that are running low.
 - **Team:** managers can add people and give them the sales or manager role.
-
-## Screens
-
-| Screen | What you can do | Who sees it |
-| --- | --- | --- |
-| Sign in | Enter email and password, or click a demo account to fill them in | Everyone |
-| Dashboard | See sales, waiting approvals, best sellers and low stock for 7, 30 or 90 days | Everyone |
-| Orders | Search and filter orders, create a new one, open one to see its history and emails | Everyone |
-| Approvals | See the orders that are waiting, then approve or reject them | Manager |
-| Products | See price and stock. Managers can also add, edit and change stock | Everyone |
-| Stock ledger | See every stock change, with who did it and for which order | Manager |
-| Customers | Add and edit customers | Everyone |
-| Team | Add people, change their role, or stop them from signing in | Manager |
-
-On the stock bars, green is free to sell, yellow is on hold for approval, red means low stock, and the black line is the reorder level. The screens also work on a phone.
-
-![Sign in](docs/login.png)
 
 ## How to run it
 
@@ -62,7 +59,48 @@ The password for all of them is `Demo@1234`.
 | manager@godown.example | Manager |
 | manager2@godown.example | Manager |
 
-## Try the approval flow
+## Complete flow
+
+```mermaid
+flowchart TD
+    A[Salesperson signs in] --> B[Creates an order: customer, products, quantity]
+    B --> C{Enough free stock?}
+    C -- No --> D[Order is not saved. The app shows which products are short]
+    D --> B
+    C -- Yes --> E{Total above 50,000 rupees?}
+    E -- No --> F[Order completed. Stock reduced]
+    E -- Yes --> G[Order waits for approval. Stock is put on hold]
+    G --> H[Managers get an email with a link to the order]
+    H --> I{What happens next?}
+    I -- Manager approves --> J[Order completed. Stock reduced]
+    I -- Manager rejects with a reason --> K[Order rejected. Stock on hold is released]
+    I -- Salesperson cancels --> L[Order cancelled. Stock on hold is released]
+    J --> M[Salesperson gets an email]
+    K --> M
+    L --> N[Managers get an email]
+```
+
+### Step by step
+
+1. **Set up.** A manager adds products with their price, tax and opening stock. Anyone can add customers. The demo data already has both.
+2. **Create the order.** The salesperson picks a customer and adds products. The server takes the price and tax from the database and works out the total.
+3. **Check the stock.** If any product is short, nothing is saved and the app says what is short.
+4. **Check the total.** With tax, ₹50,000 or less completes the order at once. Above that, the order waits and its stock is put on hold, so nobody else can sell it.
+5. **Tell the managers.** Every manager gets an email with a button that opens the order. A manager who created the order cannot approve it, so another manager must decide.
+6. **Decide.** The manager approves, or rejects with a reason. The salesperson can cancel until then.
+7. **Update everything.** The order status, stock, stock ledger, order history and dashboard are all updated, and the email goes out.
+
+### What changes in each case
+
+| Situation | Order status | Stock | Email |
+| --- | --- | --- | --- |
+| Total is ₹50,000 or less | Completed | Reduced | None |
+| Total is above ₹50,000 | Waiting for approval | Kept on hold | To managers |
+| Manager approves | Completed | Reduced | To the salesperson |
+| Manager rejects, with a reason | Rejected | Hold released | To the salesperson |
+| Salesperson cancels while waiting | Cancelled | Hold released | To managers |
+
+### Try it yourself
 
 1. Sign in as **Karthik, sales** and create an order for 5 tubular batteries. The total is above ₹50,000, so the button says "Send for approval".
 2. Open the test inbox at http://localhost:8025. Both managers have an email.
@@ -73,17 +111,32 @@ The password for all of them is `Demo@1234`.
 | --- | --- |
 | ![New order](docs/new-order.png) | ![Approval](docs/approval.png) |
 
-## What happens to an order
+## Screens
 
-| Situation | Order status | Stock | Email |
-| --- | --- | --- | --- |
-| Total is ₹50,000 or less | Completed | Reduced | None |
-| Total is above ₹50,000 | Waiting for approval | Kept on hold | To managers |
-| Manager approves | Completed | Reduced | To the salesperson |
-| Manager rejects, with a reason | Rejected | Hold released | To the salesperson |
-| Salesperson cancels while waiting | Cancelled | Hold released | To managers |
+| Screen | What you can do | Who sees it |
+| --- | --- | --- |
+| Sign in | Enter email and password, or click a demo account to fill them in | Everyone |
+| Dashboard | See sales, waiting approvals, best sellers and low stock for 7, 30 or 90 days | Everyone |
+| Orders | Search and filter orders, create a new one, open one to see its history and emails | Everyone |
+| Approvals | See the orders that are waiting, then approve or reject them | Manager |
+| Products | See price and stock. Managers can also add, edit and change stock | Everyone |
+| Stock ledger | See every stock change, with who did it and for which order | Manager |
+| Customers | Add and edit customers | Everyone |
+| Team | Add people, change their role, or stop them from signing in | Manager |
 
-"On hold" means nobody else can sell that stock while the order is waiting.
+On the stock bars, green is free to sell, yellow is on hold for approval, red means low stock, and the black line is the reorder level. The screens also work on a phone.
+
+![Sign in](docs/login.png)
+
+## Who can do what
+
+| | Sales | Manager |
+| --- | --- | --- |
+| Create orders, manage customers | Yes | Yes |
+| See orders and sales | Own only | All |
+| Approve or reject orders | No | Yes, but not their own |
+| Add products, change prices and stock | No | Yes |
+| Manage the team | No | Yes |
 
 ## Emails and Mailpit
 
@@ -121,17 +174,15 @@ To try an endpoint there, first run `POST /api/auth/login` with a demo email and
 
 <img src="docs/api-docs.png" alt="All API endpoints in Swagger" width="640">
 
-## Who can do what
-
-| | Sales | Manager |
-| --- | --- | --- |
-| Create orders, manage customers | Yes | Yes |
-| See orders and sales | Own only | All |
-| Approve or reject orders | No | Yes, but not their own |
-| Add products, change prices and stock | No | Yes |
-| Manage the team | No | Yes |
-
 ## How the code is organised
+
+```mermaid
+flowchart LR
+    B[Browser] --> F[React frontend]
+    F -- /api --> A[FastAPI backend]
+    A --> D[(MySQL)]
+    A -- emails --> M[Mailpit or a real mail server]
+```
 
 ```
 backend/app/
@@ -199,7 +250,7 @@ Run these inside the project folder.
 Good to know:
 
 - Code changes in `backend/app` and `frontend/src` show up by themselves. Run the start command again only after changing `requirements.txt`, `package.json`, a Dockerfile or a setting in `.env`.
-- If Docker says a port is already in use, stop the other program that uses it, or change the first number of that port in `docker-compose.yml`, for example `"5174:80"`.
+- If Docker says a port is already in use, stop the other program that uses it, or change the first number of that port in `docker-compose.yml`, for example `"5174:80"`. If you change the app port, set `FRONTEND_URL` in `.env` too, so the links in the emails still work.
 
 To change the approval limit, copy `.env.example` to `.env`, edit `APPROVAL_LIMIT` and run the app again.
 
