@@ -170,15 +170,36 @@ frontend/src/
 - **Prices come from the server.** The browser sends only the product and quantity.
 - **Always up to date.** Order screens refresh every few seconds, so a manager does not work from an old list.
 
-## Useful commands
+## Docker commands
 
-```bash
-# Run the tests
-docker compose run --rm --build tests
+Run these inside the project folder.
 
-# Delete all data and start fresh
-docker compose down -v
-```
+| What you want to do | Command |
+| --- | --- |
+| Start everything | `docker compose up --build` |
+| Start in the background, so the terminal stays free | `docker compose up -d --build` |
+| Stop, and keep the data | `Ctrl+C`, or `docker compose down` if it runs in the background |
+| Stop, and delete all data to start fresh | `docker compose down -v` |
+| See what is running | `docker compose ps` |
+| See the logs of everything | `docker compose logs -f` |
+| See only the backend logs | `docker compose logs -f backend` |
+| Restart only the backend | `docker compose restart backend` |
+| Run the tests | `docker compose run --rm --build tests` |
+| Open the database | `docker compose exec db mysql -ugodown -pgodown godown` |
+
+`docker compose up --build` starts four containers:
+
+| Container | What it does | Port on your computer |
+| --- | --- | --- |
+| `frontend` | React app | 5173 |
+| `backend` | FastAPI. Also creates the tables and the demo data at the first start | Only through the frontend, at `/api` |
+| `db` | MySQL 8.4 | 3307 |
+| `mailpit` | Test email inbox | 8025 |
+
+Good to know:
+
+- Code changes in `backend/app` and `frontend/src` show up by themselves. Run the start command again only after changing `requirements.txt`, `package.json`, a Dockerfile or a setting in `.env`.
+- If Docker says a port is already in use, stop the other program that uses it, or change the first number of that port in `docker-compose.yml`, for example `"5174:80"`.
 
 To change the approval limit, copy `.env.example` to `.env`, edit `APPROVAL_LIMIT` and run the app again.
 
