@@ -96,7 +96,13 @@ Mailpit is a free tool that works as a test inbox. It starts together with the a
 | A manager rejects | The person who created the order, with the reason | SO-00102 was rejected |
 | A waiting order is cancelled | The managers | SO-00102 was cancelled |
 
-![Approval email](docs/email.png)
+The Mailpit inbox, with all four types of email:
+
+![Mailpit inbox](docs/mailpit-inbox.png)
+
+An approval email opened in Mailpit:
+
+![Approval email in Mailpit](docs/mailpit-email.png)
 
 Good to know:
 
@@ -106,6 +112,14 @@ Good to know:
 - The order page also lists its emails and shows if each one was sent.
 
 **To send real emails**, for example with Gmail: copy `.env.example` to `.env`, fill in the `SMTP_` lines and run the app again. Then add people with their real email addresses on the Team page.
+
+## API docs (Swagger)
+
+FastAPI creates this page from the code, so it always matches the API. Open it at **http://localhost:5173/api/docs** while the app is running.
+
+To try an endpoint there, first run `POST /api/auth/login` with a demo email and password. The browser keeps the login, so the other endpoints work after that. What you can call depends on the role you signed in with.
+
+<img src="docs/api-docs.png" alt="All API endpoints in Swagger" width="640">
 
 ## Who can do what
 
