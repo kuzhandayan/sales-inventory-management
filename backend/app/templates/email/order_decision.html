@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block content %}
+{% if approved %}
+<p style="margin:0;">{{ order.approval.decided_by.name }} approved order <strong>{{ order.number }}</strong> for {{ order.customer.name }}. Stock has been updated and the order is complete.</p>
+{% else %}
+<p style="margin:0;">{{ order.approval.decided_by.name }} rejected order <strong>{{ order.number }}</strong> for {{ order.customer.name }}. The stock held for it has been released.</p>
+{% endif %}
+{% if order.approval.comment %}<p style="margin:12px 0 0;">{{ "Comment" if approved else "Reason" }}: {{ order.approval.comment }}</p>{% endif %}
+{% endblock %}
+{% block action %}View order{% endblock %}

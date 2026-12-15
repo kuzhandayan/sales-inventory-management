@@ -1,0 +1,15 @@
+Hello {{ recipient.name }},
+
+{% if approved %}
+{{ order.approval.decided_by.name }} approved order {{ order.number }} for {{ order.customer.name }}.
+Stock has been updated and the order is complete.
+{% else %}
+{{ order.approval.decided_by.name }} rejected order {{ order.number }} for {{ order.customer.name }}.
+The stock held for it has been released.
+{% endif %}
+{% if order.approval.comment %}
+{{ "Comment" if approved else "Reason" }}: {{ order.approval.comment }}
+{% endif %}
+
+Total with tax: {{ order.total|inr }}
+View the order: {{ url }}

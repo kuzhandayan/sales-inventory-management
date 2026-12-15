@@ -1,0 +1,5 @@
+{% extends "layout.html" %}
+{% block content %}
+<p style="margin:0;">{{ order.created_by.name }} cancelled order <strong>{{ order.number }}</strong> for {{ order.customer.name }}. You do not need to approve it any more. The stock held for it has been released.</p>
+{% endblock %}
+{% block action %}View order{% endblock %}

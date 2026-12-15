@@ -1,0 +1,6 @@
+Hello {{ recipient.name }},
+
+{{ order.created_by.name }} cancelled order {{ order.number }} for {{ order.customer.name }}.
+You do not need to approve it any more. The stock held for it has been released.
+
+View the order: {{ url }}

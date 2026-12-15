@@ -1,0 +1,6 @@
+{% extends "layout.html" %}
+{% block content %}
+<p style="margin:0;">{{ order.created_by.name }} created order <strong>{{ order.number }}</strong> for {{ order.customer.name }}. It is above the {{ order.approval.limit_amount|inr }} limit, so it needs a manager's approval. The stock is on hold until you decide.</p>
+{% if order.notes %}<p style="margin:12px 0 0;">Note on the order: {{ order.notes }}</p>{% endif %}
+{% endblock %}
+{% block action %}Review order{% endblock %}

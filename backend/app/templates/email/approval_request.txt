@@ -1,0 +1,16 @@
+Hello {{ recipient.name }},
+
+{{ order.created_by.name }} created order {{ order.number }} for {{ order.customer.name }}.
+It is above the {{ order.approval.limit_amount|inr }} limit, so it needs a manager's approval.
+The stock is on hold until you decide.
+
+{% for item in order.items %}
+- {{ item.product.name }}: {{ item.quantity }} {{ item.product.unit }}, {{ item.line_total|inr }}
+{% endfor %}
+Total with tax: {{ order.total|inr }}
+{% if order.notes %}
+
+Note on the order: {{ order.notes }}
+{% endif %}
+
+Review the order: {{ url }}

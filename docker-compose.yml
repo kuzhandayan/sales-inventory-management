@@ -1,0 +1,82 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: godown
+      MYSQL_USER: godown
+      MYSQL_PASSWORD: godown
+    ports:
+      - "3307:3306" # 3307, so it does not clash with a MySQL already on your machine
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/mysql-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # 127.0.0.1 and not localhost: the socket answers too early, during first-time setup.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-ugodown", "-pgodown"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025" # inbox in the browser
+
+  backend:
+    build:
+      context: ./backend
+      target: app
+    environment:
+      DATABASE_URL: mysql+pymysql://godown:godown@db:3306/godown
+      JWT_SECRET: ${JWT_SECRET:-local-demo-secret-change-this-before-deploying}
+      APPROVAL_LIMIT: ${APPROVAL_LIMIT:-50000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-Godown <no-reply@godown.example>}
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      start_period: 60s
+      start_interval: 2s # check often while starting
+      interval: 60s # then only once a minute
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_DEMO_PASSWORD: Demo@1234 # shows the demo account buttons on the sign-in page
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # docker compose run --rm tests
+  tests:
+    profiles: [test]
+    build:
+      context: ./backend
+      target: test
+    environment:
+      TEST_DATABASE_URL: mysql+pymysql://godown:godown@db:3306/godown_test
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
