@@ -25,6 +25,8 @@ docker compose up --build
 
 Then open **http://localhost:5173**. The first start takes a few minutes and adds demo data.
 
+Hot reload is on. When you save a file in `backend/app` or `frontend/src`, the app updates by itself.
+
 | What | Address |
 | --- | --- |
 | App | http://localhost:5173 |
@@ -123,9 +125,6 @@ docker compose run --rm --build tests
 
 # Delete all data and start fresh
 docker compose down -v
-
-# Develop with hot reload: saved changes show up without a rebuild
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
 To change the approval limit or send real emails through Gmail, copy `.env.example` to `.env` and edit it.

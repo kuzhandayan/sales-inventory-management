@@ -1,4 +1,4 @@
-# Dev server with hot reload, used by docker-compose.dev.yml
+# Dev server with hot reload, used by docker-compose.yml
 FROM node:22-slim AS dev
 WORKDIR /app
 COPY package.json package-lock.json ./

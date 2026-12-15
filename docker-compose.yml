@@ -27,6 +27,9 @@ services:
     build:
       context: ./backend
       target: app
+    command: ["sh", "start.sh", "--reload", "--reload-dir", "app"]
+    volumes:
+      - ./backend:/srv # saved changes restart the API
     environment:
       DATABASE_URL: mysql+pymysql://godown:godown@db:3306/godown
       JWT_SECRET: ${JWT_SECRET:-local-demo-secret-change-this-before-deploying}
@@ -58,8 +61,14 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        VITE_DEMO_PASSWORD: Demo@1234 # shows the demo account buttons on the sign-in page
+      target: dev # the last stage in the Dockerfile is an nginx build for deployment
+    environment:
+      API_URL: http://backend:8000
+      VITE_DEMO_PASSWORD: Demo@1234 # shows the demo account buttons on the sign-in page
+      WATCH_POLLING: "true"
+    volumes:
+      - ./frontend/src:/app/src # saved changes show up in the browser
+      - ./frontend/public:/app/public
     ports:
       - "5173:80"
     depends_on:
