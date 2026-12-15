@@ -11,7 +11,8 @@ COPY . .
 CMD ["pytest", "-v", "-p", "no:cacheprovider"]
 
 FROM base AS app
-COPY . .
 RUN useradd --system app
+# The app user owns the files, so it can read them whatever their permissions were on the host.
+COPY --chown=app . .
 USER app
 CMD ["sh", "start.sh"]
